@@ -1,49 +1,42 @@
+import { colors, fonts, radius, typography } from "@/theme/theme";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 type ProfileCardProps = {
   name: string;
+  initials: string;
   onPress: () => void;
 };
 
-export function ProfileCard({ name, onPress }: ProfileCardProps) {
+export function ProfileCard({ name, initials, onPress }: ProfileCardProps) {
   return (
-    <View style={styles.card}>
+    <View style={styles.header}>
       <View>
-        <Text style={styles.subText}>Selamat pagi,</Text>
-        <Text style={styles.username}>{name}</Text>
+        <Text style={styles.greeting}>Selamat pagi,</Text>
+        <Text style={typography.title}>{name}</Text>
       </View>
       <Pressable style={styles.avatar} onPress={onPress}>
-        <Text>ASZ</Text>
+        <Text style={styles.initials}>{initials}</Text>
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 16,
-    marginTop: 50,
   },
-  username: {
-    fontWeight: "bold",
-    fontSize: 24,
-  },
-  subText: {
-    color: "grey",
-    fontWeight: "normal",
-    fontSize: 16,
-  },
+  greeting: { ...typography.caption, fontFamily: fonts.medium },
   avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 24,
-    justifyContent: "center",
+    width: 40,
+    height: 40,
+    borderRadius: radius.full,
     alignItems: "center",
-    backgroundColor: "#f0f1f5",
-    borderWidth: 3,
-    borderColor: "#0c0c0c",
+    justifyContent: "center",
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.hairline,
   },
+  initials: { ...typography.body, fontFamily: fonts.bold },
 });
