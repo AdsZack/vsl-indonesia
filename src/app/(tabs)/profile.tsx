@@ -10,27 +10,21 @@ import {
   spacing,
   typography,
 } from "@/theme/theme";
+import { progres } from "@/data/huruf";
 import { useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 
 const history = [
   {
     id: "1",
-    title: "Sapaan: Halo",
+    title: "Huruf C",
     info: "Hari ini - Akurasi 94%",
     status: "Lulus",
   },
-  { id: "2", title: "Huruf A", info: "Kemarin - Akurasi 96%", status: "Lulus" },
+  { id: "2", title: "Huruf B", info: "Kemarin - Akurasi 96%", status: "Lulus" },
   {
     id: "3",
-    title: "Terima Kasih",
+    title: "Huruf A",
     info: "2 Hari lalu - Akurasi 89%",
     status: "Lulus",
   },
@@ -40,10 +34,6 @@ export default function Profile() {
   const insets = useSafeAreaInsets();
   const [kameraCermin, setKameraCermin] = useState(true);
   const [getar, setGetar] = useState(true);
-  const [tangan, setTangan] = useState("Kanan");
-  function gantiTangan() {
-    setTangan(tangan === "Kanan" ? "Kiri" : "Kanan");
-  }
   const switchColors = { false: colors.hairline, true: colors.accent };
   return (
     <ScrollView
@@ -62,9 +52,13 @@ export default function Profile() {
         </View>
       </View>
       <View style={styles.statistic}>
-        <StatCard value="28" label="Dikuasai" />
-        <StatCard value="5" label="Streak" />
-        <StatCard value="240" label="Total XP" color={colors.accent} />
+        <StatCard value={String(progres.dikuasai)} label="Huruf Dikuasai" />
+        <StatCard value={String(progres.streak)} label="Streak" />
+        <StatCard
+          value={String(progres.xp)}
+          label="Total XP"
+          color={colors.accent}
+        />
       </View>
       <View style={styles.section}>
         <Text style={typography.overline}>Riwayat Latihan Deteksi</Text>
@@ -84,15 +78,6 @@ export default function Profile() {
         <Text style={typography.overline}>Preferensi Kamera & Aplikasi</Text>
         <View style={styles.list}>
           <View style={styles.row}>
-            <View>
-              <Text style={styles.rowTitle}>Tangan Dominan</Text>
-              <Text style={styles.rowInfo}>Sesuaikan panduan kamera</Text>
-            </View>
-            <Pressable onPress={gantiTangan}>
-              <Text style={styles.hand}>{tangan}</Text>
-            </Pressable>
-          </View>
-          <View style={[styles.row, styles.divider]}>
             <View>
               <Text style={styles.rowTitle}>Kamera Depan (Cermin)</Text>
               <Text style={styles.rowInfo}>Gunakan tampilan mirror</Text>
@@ -150,14 +135,4 @@ const styles = StyleSheet.create({
   },
   rowTitle: { ...typography.body, fontFamily: fonts.semibold },
   rowInfo: { ...typography.caption, fontSize: 10 },
-  hand: {
-    fontFamily: fonts.bold,
-    fontSize: 11,
-    color: colors.ink,
-    backgroundColor: colors.subtle,
-    borderRadius: radius.sm,
-    overflow: "hidden",
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
 });

@@ -1,47 +1,39 @@
-import {
-  card,
-  colors,
-  fonts,
-  radius,
-  spacing,
-  typography,
-} from "@/theme/theme";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { card, colors, radius, spacing, typography } from "@/theme/theme";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 type KamusCardProps = {
-  label: string;
-  subLabel: string;
+  huruf: string;
+  dinamis: boolean;
   onPress: () => void;
 };
 
-export function KamusCard({ label, subLabel, onPress }: KamusCardProps) {
+export function KamusCard({ huruf, dinamis, onPress }: KamusCardProps) {
   return (
     <Pressable onPress={onPress} style={styles.card}>
       <View style={styles.preview}>
-        <MaterialCommunityIcons
-          name="hand-back-right-outline"
-          size={36}
-          color={colors.accent}
-        />
+        <Text style={styles.letter}>{huruf}</Text>
       </View>
-      <View>
-        <Text style={styles.label}>{label}</Text>
-        <Text style={styles.subLabel}>{subLabel}</Text>
-      </View>
+      <Text style={styles.label}>{dinamis ? "Bergerak" : "Statis"}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { ...card, width: "48%", padding: 14, gap: spacing.md },
+  card: {
+    ...card,
+    width: "30%",
+    padding: spacing.sm,
+    gap: spacing.sm,
+    alignItems: "center",
+  },
   preview: {
-    height: 80,
+    alignSelf: "stretch",
+    height: 64,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
-  label: { ...typography.cardTitle, fontFamily: fonts.bold },
-  subLabel: { ...typography.caption, fontSize: 10 },
+  letter: { ...typography.display, color: colors.accent },
+  label: { ...typography.caption, fontSize: 10 },
 });

@@ -24,7 +24,11 @@ export default function TabLayout() {
           backgroundColor: colors.white,
           borderTopColor: colors.hairline,
         },
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 10 },
+        tabBarLabelStyle: {
+          alignSelf: "stretch",
+          fontFamily: fonts.medium,
+          fontSize: 10,
+        },
       }}
     >
       <Tabs.Screen

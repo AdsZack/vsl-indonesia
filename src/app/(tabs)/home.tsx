@@ -1,4 +1,3 @@
-import { CategoryCard } from "@/components/CategoryCard";
 import { ProfileCard } from "@/components/ProfileCard";
 import { ProgressBar } from "@/components/ProgressBar";
 import {
@@ -10,6 +9,7 @@ import {
   spacing,
   typography,
 } from "@/theme/theme";
+import { daftarHuruf, persenDikuasai, progres } from "@/data/huruf";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -32,18 +32,20 @@ export default function Home() {
       <View style={styles.progressCard}>
         <View style={styles.row}>
           <View>
-            <Text style={styles.bodyBold}>Progres Hari Ini</Text>
-            <Text style={typography.caption}>12 dari 20 kosakata dikuasai</Text>
+            <Text style={styles.bodyBold}>Progres Alfabet</Text>
+            <Text style={typography.caption}>
+              {progres.dikuasai} dari {daftarHuruf.length} huruf dikuasai
+            </Text>
           </View>
-          <Text style={styles.streak}>5 Hari Streak</Text>
+          <Text style={styles.streak}>{progres.streak} Hari Streak</Text>
         </View>
-        <ProgressBar value={60} />
+        <ProgressBar value={persenDikuasai} />
         <View style={styles.row}>
           <Text style={typography.caption}>
-            Total XP: <Text style={styles.strong}>240 XP</Text>
+            Total XP: <Text style={styles.strong}>{progres.xp} XP</Text>
           </Text>
           <Text style={typography.caption}>
-            Target harian: <Text style={styles.target}>60%</Text>
+            Selesai: <Text style={styles.target}>{persenDikuasai}%</Text>
           </Text>
         </View>
       </View>
@@ -52,57 +54,46 @@ export default function Home() {
         <View style={styles.row}>
           <View style={styles.continueText}>
             <Text style={styles.badge}>Lanjutkan Belajar</Text>
-            <Text style={typography.heading}>Sapaan Sehari-hari</Text>
+            <Text style={typography.heading}>Alfabet BISINDO</Text>
             <Text style={typography.caption}>
-              Sisa 3 kosakata lagi untuk menyelesaikan modul ini.
+              Sisa {daftarHuruf.length - progres.dikuasai} huruf lagi untuk
+              menguasai alfabet.
             </Text>
           </View>
           <View style={styles.countBox}>
-            <Text style={styles.count}>7/10</Text>
+            <Text style={styles.count}>
+              {progres.dikuasai}/{daftarHuruf.length}
+            </Text>
           </View>
         </View>
-        <ProgressBar value={70} color={colors.ink} height={6} />
+        <ProgressBar value={persenDikuasai} color={colors.ink} height={6} />
         <Pressable
+          onPress={() => router.push("/latihan")}
           style={({ pressed }) => [
             styles.button,
             pressed && { backgroundColor: colors.accentPressed },
           ]}
         >
-          <Text style={typography.button}>Lanjutkan Modul →</Text>
+          <Text style={typography.button}>Lanjutkan Latihan →</Text>
         </Pressable>
       </View>
 
       <View style={styles.row}>
-        <Text style={typography.overline}>Kategori Kosakata</Text>
-        <Pressable>
+        <Text style={typography.overline}>Alfabet BISINDO</Text>
+        <Pressable onPress={() => router.push("/kamus")}>
           <Text style={styles.link}>Lihat Semua</Text>
         </Pressable>
       </View>
       <View style={styles.grid}>
-        <CategoryCard
-          icon="A–Z"
-          title="Huruf"
-          subtitle="26 isyarat"
-          onPress={() => alert("Huruf")}
-        />
-        <CategoryCard
-          icon="1–9"
-          title="Angka"
-          subtitle="20 isyarat"
-          onPress={() => alert("Angka")}
-        />
-        <CategoryCard
-          icon="HI"
-          title="Sapaan"
-          subtitle="12 isyarat"
-          onPress={() => alert("Sapaan")}
-        />
-        <CategoryCard
-          icon="KL"
-          title="Sehari-hari"
-          subtitle="18 isyarat"
-          onPress={() => alert("Sehari-hari")}
-        />
+        {daftarHuruf.slice(0, 8).map((item) => (
+          <Pressable
+            key={item.huruf}
+            style={styles.letterTile}
+            onPress={() => router.push("/kamus")}
+          >
+            <Text style={typography.title}>{item.huruf}</Text>
+          </Pressable>
+        ))}
       </View>
     </ScrollView>
   );
@@ -161,6 +152,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     borderRadius: radius.md,
     paddingVertical: spacing.md,
+    alignItems: "center",
+  },
+  letterTile: {
+    ...card,
+    width: "22%",
+    padding: spacing.md,
     alignItems: "center",
   },
   link: {

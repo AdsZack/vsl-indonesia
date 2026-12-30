@@ -8,12 +8,15 @@ import {
   spacing,
   typography,
 } from "@/theme/theme";
+import { hurufLatihan, JUMLAH_SOAL } from "@/data/huruf";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Latihan() {
   const insets = useSafeAreaInsets();
+  const nomorSoal = 1;
+  const target = hurufLatihan[nomorSoal - 1].huruf;
   return (
     <ScrollView
       contentContainerStyle={[
@@ -24,16 +27,18 @@ export default function Latihan() {
       <View style={styles.row}>
         <View>
           <Text style={styles.title}>Latihan Deteksi</Text>
-          <Text style={typography.caption}>Soal 3 dari 5 • Sesi Praktik</Text>
+          <Text style={typography.caption}>
+            Soal {nomorSoal} dari {JUMLAH_SOAL} • Sesi Praktik
+          </Text>
         </View>
         <Text style={styles.xp}>+0 XP</Text>
       </View>
-      <ProgressBar value={60} height={6} />
+      <ProgressBar value={(nomorSoal / JUMLAH_SOAL) * 100} height={6} />
 
       <View style={styles.targetCard}>
         <View>
           <Text style={styles.label}>Peragakan Isyarat</Text>
-          <Text style={styles.word}>Huruf A</Text>
+          <Text style={styles.word}>Huruf {target}</Text>
         </View>
         <Pressable style={styles.smallButton}>
           <Text style={styles.smallButtonText}>Lihat Contoh</Text>
@@ -46,10 +51,17 @@ export default function Latihan() {
         <View style={styles.frame}>
           <MaterialCommunityIcons
             name="hand-back-right-outline"
-            size={96}
+            size={80}
+            color={colors.tracking}
+            style={styles.mirrored}
+          />
+          <MaterialCommunityIcons
+            name="hand-back-right-outline"
+            size={80}
             color={colors.tracking}
           />
         </View>
+        <Text style={styles.cameraHint}>Pastikan kedua tangan terlihat</Text>
       </View>
 
       <View style={styles.accuracyCard}>
@@ -137,13 +149,23 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   frame: {
-    width: 160,
+    width: "88%",
     height: 176,
+    flexDirection: "row",
+    gap: spacing.lg,
     borderWidth: 2,
     borderColor: colors.tracking,
     borderRadius: radius.lg,
     alignItems: "center",
     justifyContent: "center",
+  },
+  mirrored: { transform: [{ scaleX: -1 }] },
+  cameraHint: {
+    position: "absolute",
+    bottom: spacing.md,
+    fontFamily: fonts.medium,
+    fontSize: 10,
+    color: colors.white,
   },
   accuracyCard: { ...card, padding: 14, gap: spacing.sm },
   accuracyLabel: {
