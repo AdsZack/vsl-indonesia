@@ -1,4 +1,5 @@
 import { ProgressBar } from "@/components/ProgressBar";
+import { hurufLatihan, JUMLAH_SOAL } from "@/data/huruf";
 import {
   card,
   colors,
@@ -8,15 +9,17 @@ import {
   spacing,
   typography,
 } from "@/theme/theme";
-import { hurufLatihan, JUMLAH_SOAL } from "@/data/huruf";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Latihan() {
   const insets = useSafeAreaInsets();
+  const { huruf } = useLocalSearchParams<{ huruf?: string }>();
   const nomorSoal = 1;
-  const target = hurufLatihan[nomorSoal - 1].huruf;
+  const dipilih = hurufLatihan.find((item) => item.huruf === huruf);
+  const target = (dipilih ?? hurufLatihan[nomorSoal - 1]).huruf;
   return (
     <ScrollView
       contentContainerStyle={[

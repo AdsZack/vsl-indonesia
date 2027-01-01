@@ -29,10 +29,6 @@ export default function DetailHuruf() {
           { paddingBottom: insets.bottom + spacing.xl },
         ]}
       >
-        <View style={styles.preview}>
-          <Text style={typography.caption}>Gambar belum tersedia</Text>
-        </View>
-
         <View style={styles.row}>
           <Text style={typography.display}>Huruf {item.huruf}</Text>
           <Text style={styles.badge}>BISINDO</Text>
