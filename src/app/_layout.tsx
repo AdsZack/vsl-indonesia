@@ -1,3 +1,4 @@
+import { colors, fonts } from "@/theme/theme";
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -33,6 +34,15 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="huruf/[huruf]"
+          options={{
+            headerStyle: { backgroundColor: colors.white },
+            headerTintColor: colors.ink,
+            headerTitleStyle: { fontFamily: fonts.bold, fontSize: 14 },
+            contentStyle: { backgroundColor: colors.white },
+          }}
+        />
       </Stack>
     </>
   );

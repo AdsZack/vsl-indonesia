@@ -1,14 +1,8 @@
 import { KamusCard } from "@/components/KamusCard";
-import {
-  colors,
-  fonts,
-  radius,
-  screen,
-  spacing,
-  typography,
-} from "@/theme/theme";
 import { daftarHuruf } from "@/data/huruf";
+import { colors, radius, screen, spacing, typography } from "@/theme/theme";
 import { Feather } from "@expo/vector-icons";
+import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,12 +15,14 @@ export default function Kamus() {
     .toUpperCase()
     .replace(/^HURUF\s*/, "");
   const hasil = daftarHuruf.filter((item) => item.huruf.includes(kata));
+
   return (
     <ScrollView
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + spacing.xl },
       ]}
+      keyboardShouldPersistTaps="handled"
     >
       {/* Header */}
       <View>
@@ -52,7 +48,12 @@ export default function Kamus() {
             key={item.huruf}
             huruf={item.huruf}
             dinamis={item.dinamis}
-            onPress={() => alert(`Detail huruf ${item.huruf} belum tersedia`)}
+            onPress={() =>
+              router.push({
+                pathname: "/huruf/[huruf]",
+                params: { huruf: item.huruf },
+              })
+            }
           />
         ))}
       </View>
