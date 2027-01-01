@@ -46,10 +46,3 @@ export const daftarHuruf = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 export const hurufLatihan = daftarHuruf.filter((item) => !item.dinamis);
 
 export const JUMLAH_SOAL = 5;
-
-// Data contoh. Nanti diganti dengan progres yang disimpan di perangkat.
-export const progres = { dikuasai: 12, streak: 5, xp: 240 };
-
-export const persenDikuasai = Math.round(
-  (progres.dikuasai / daftarHuruf.length) * 100,
-);

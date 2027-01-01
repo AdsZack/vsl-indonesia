@@ -10,30 +10,13 @@ import {
   spacing,
   typography,
 } from "@/theme/theme";
-import { progres } from "@/data/huruf";
-import { useState } from "react";
+import { aturPreferensi, useData } from "@/data/penyimpanan";
+import { labelHari, streakAktif } from "@/data/progresLogika";
 import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
-
-const history = [
-  {
-    id: "1",
-    title: "Huruf C",
-    info: "Hari ini - Akurasi 94%",
-    status: "Lulus",
-  },
-  { id: "2", title: "Huruf B", info: "Kemarin - Akurasi 96%", status: "Lulus" },
-  {
-    id: "3",
-    title: "Huruf A",
-    info: "2 Hari lalu - Akurasi 89%",
-    status: "Lulus",
-  },
-];
 
 export default function Profile() {
   const insets = useSafeAreaInsets();
-  const [kameraCermin, setKameraCermin] = useState(true);
-  const [getar, setGetar] = useState(true);
+  const { progres, kameraCermin, getar } = useData();
   const switchColors = { false: colors.hairline, true: colors.accent };
   return (
     <ScrollView
@@ -52,8 +35,8 @@ export default function Profile() {
         </View>
       </View>
       <View style={styles.statistic}>
-        <StatCard value={String(progres.dikuasai)} label="Huruf Dikuasai" />
-        <StatCard value={String(progres.streak)} label="Streak" />
+        <StatCard value={String(progres.dikuasai.length)} label="Huruf Dikuasai" />
+        <StatCard value={String(streakAktif(progres))} label="Streak" />
         <StatCard
           value={String(progres.xp)}
           label="Total XP"
@@ -63,12 +46,15 @@ export default function Profile() {
       <View style={styles.section}>
         <Text style={typography.overline}>Riwayat Latihan Deteksi</Text>
         <View style={styles.list}>
-          {history.map((item, index) => (
-            <View key={item.id} style={index > 0 && styles.divider}>
+          {progres.riwayat.length === 0 && (
+            <Text style={styles.empty}>Belum ada riwayat latihan.</Text>
+          )}
+          {progres.riwayat.map((item, index) => (
+            <View key={item.waktu} style={index > 0 && styles.divider}>
               <HistoryItem
-                title={item.title}
-                info={item.info}
-                status={item.status}
+                title={`Huruf ${item.huruf}`}
+                info={`${labelHari(item.waktu)} - Akurasi ${item.akurasi}%`}
+                status="Lulus"
               />
             </View>
           ))}
@@ -84,7 +70,7 @@ export default function Profile() {
             </View>
             <Switch
               value={kameraCermin}
-              onValueChange={setKameraCermin}
+              onValueChange={(nilai) => aturPreferensi({ kameraCermin: nilai })}
               trackColor={switchColors}
               thumbColor={colors.white}
             />
@@ -96,7 +82,7 @@ export default function Profile() {
             </View>
             <Switch
               value={getar}
-              onValueChange={setGetar}
+              onValueChange={(nilai) => aturPreferensi({ getar: nilai })}
               trackColor={switchColors}
               thumbColor={colors.white}
             />
@@ -135,4 +121,5 @@ const styles = StyleSheet.create({
   },
   rowTitle: { ...typography.body, fontFamily: fonts.semibold },
   rowInfo: { ...typography.caption, fontSize: 10 },
+  empty: { ...typography.caption, padding: 14 },
 });

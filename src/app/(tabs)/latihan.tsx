@@ -1,5 +1,7 @@
 import { ProgressBar } from "@/components/ProgressBar";
-import { hurufLatihan, JUMLAH_SOAL } from "@/data/huruf";
+import { daftarHuruf, hurufLatihan, JUMLAH_SOAL } from "@/data/huruf";
+import { catatHasil, useData } from "@/data/penyimpanan";
+import { XP_PER_SOAL } from "@/data/progresLogika";
 import {
   card,
   colors,
@@ -10,16 +12,121 @@ import {
   typography,
 } from "@/theme/theme";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { useLocalSearchParams } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import {
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  Vibration,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+// Soal acak tanpa huruf kembar. Huruf pilihan (jika ada) jadi soal pertama.
+function buatSoal(pilihan?: string) {
+  const acak = hurufLatihan
+    .map((item) => item.huruf)
+    .filter((huruf) => huruf !== pilihan)
+    .map((huruf) => ({ huruf, urutan: Math.random() }))
+    .sort((a, b) => a.urutan - b.urutan)
+    .map((item) => item.huruf);
+  return (pilihan ? [pilihan, ...acak] : acak).slice(0, JUMLAH_SOAL);
+}
+
+function sesiBaru(pilihan?: string) {
+  return {
+    soal: buatSoal(pilihan),
+    indeks: 0,
+    akurasi: null as number | null, // terisi setelah gerakan benar
+    sudahDinilai: false, // XP hanya sekali per soal
+    xp: 0,
+    selesai: false,
+    direset: false,
+  };
+}
 
 export default function Latihan() {
   const insets = useSafeAreaInsets();
   const { huruf } = useLocalSearchParams<{ huruf?: string }>();
-  const nomorSoal = 1;
-  const dipilih = hurufLatihan.find((item) => item.huruf === huruf);
-  const target = (dipilih ?? hurufLatihan[nomorSoal - 1]).huruf;
+  const { getar } = useData();
+  const [sesi, setSesi] = useState(() => sesiBaru());
+  const [contohTerbuka, setContohTerbuka] = useState(false);
+
+  // Datang dari "Praktikkan di Latihan": mulai sesi dengan huruf itu,
+  // lalu kosongkan parameter supaya huruf yang sama bisa dipilih lagi.
+  useEffect(() => {
+    if (!huruf) return;
+    if (hurufLatihan.some((item) => item.huruf === huruf)) {
+      setSesi(sesiBaru(huruf));
+    }
+    router.setParams({ huruf: undefined });
+  }, [huruf]);
+
+  const { soal, indeks, akurasi, selesai } = sesi;
+  const target = soal[indeks];
+  const contoh = daftarHuruf.find((item) => item.huruf === target)?.gambar;
+  const benar = akurasi !== null;
+
+  function simulasikanBenar() {
+    const nilai = 85 + Math.floor(Math.random() * 14);
+    if (!sesi.sudahDinilai) catatHasil(target, nilai);
+    if (getar) Vibration.vibrate(60);
+    setSesi({
+      ...sesi,
+      akurasi: nilai,
+      sudahDinilai: true,
+      xp: sesi.sudahDinilai ? sesi.xp : sesi.xp + XP_PER_SOAL,
+      direset: false,
+    });
+  }
+
+  function cobaLagi() {
+    setSesi({ ...sesi, akurasi: null, direset: true });
+  }
+
+  function soalBerikutnya() {
+    if (indeks === soal.length - 1) {
+      setSesi({ ...sesi, selesai: true });
+      return;
+    }
+    setSesi({
+      ...sesi,
+      indeks: indeks + 1,
+      akurasi: null,
+      sudahDinilai: false,
+      direset: false,
+    });
+  }
+
+  if (selesai) {
+    return (
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + spacing.xl },
+        ]}
+      >
+        <Text style={styles.title}>Sesi selesai</Text>
+        <View style={styles.accuracyCard}>
+          <Text style={styles.word}>+{sesi.xp} XP</Text>
+          <Text style={typography.caption}>
+            Huruf yang dilatih: {soal.join(", ")}
+          </Text>
+        </View>
+        <Pressable
+          style={[styles.wideButton, styles.primary]}
+          onPress={() => setSesi(sesiBaru())}
+        >
+          <Text style={styles.primaryText}>Mulai Sesi Baru</Text>
+        </Pressable>
+      </ScrollView>
+    );
+  }
+
   return (
     <ScrollView
       contentContainerStyle={[
@@ -31,19 +138,22 @@ export default function Latihan() {
         <View>
           <Text style={styles.title}>Latihan Deteksi</Text>
           <Text style={typography.caption}>
-            Soal {nomorSoal} dari {JUMLAH_SOAL} • Sesi Praktik
+            Soal {indeks + 1} dari {soal.length} • Sesi Praktik
           </Text>
         </View>
-        <Text style={styles.xp}>+0 XP</Text>
+        <Text style={styles.xp}>+{sesi.xp} XP</Text>
       </View>
-      <ProgressBar value={(nomorSoal / JUMLAH_SOAL) * 100} height={6} />
+      <ProgressBar value={((indeks + 1) / soal.length) * 100} height={6} />
 
       <View style={styles.targetCard}>
         <View>
           <Text style={styles.label}>Peragakan Isyarat</Text>
           <Text style={styles.word}>Huruf {target}</Text>
         </View>
-        <Pressable style={styles.smallButton}>
+        <Pressable
+          style={styles.smallButton}
+          onPress={() => setContohTerbuka(true)}
+        >
           <Text style={styles.smallButtonText}>Lihat Contoh</Text>
         </Pressable>
       </View>
@@ -69,26 +179,94 @@ export default function Latihan() {
 
       <View style={styles.accuracyCard}>
         <View style={styles.row}>
-          <Text style={styles.accuracyLabel}>Akurasi Gerakan (AI)</Text>
-          <Text style={styles.accuracyValue}>38%</Text>
+          <Text style={styles.accuracyLabel}>
+            {benar ? `Cocok: Huruf ${target}` : "Akurasi Gerakan (AI)"}
+          </Text>
+          <Text style={styles.accuracyValue}>{akurasi ?? 38}%</Text>
         </View>
-        <ProgressBar value={38} color={colors.disabled} />
+        <ProgressBar
+          value={akurasi ?? 38}
+          color={benar ? colors.accent : colors.disabled}
+        />
       </View>
 
+      {benar && (
+        <View style={styles.feedback}>
+          <Text style={styles.feedbackTitle}>
+            Tepat! Isyarat terdeteksi benar
+          </Text>
+          <Text style={styles.feedbackText}>
+            +{XP_PER_SOAL} XP untuk soal ini.
+          </Text>
+        </View>
+      )}
+      {sesi.direset && (
+        <Text style={styles.resetText}>
+          Deteksi direset. Silakan coba lagi.
+        </Text>
+      )}
+
       <View style={styles.actions}>
+        {!benar && (
+          <Pressable
+            onPress={simulasikanBenar}
+            style={({ pressed }) => [
+              styles.button,
+              styles.primary,
+              pressed && { backgroundColor: colors.accentPressed },
+            ]}
+          >
+            <Text style={styles.primaryText}>Simulasikan Gerakan Benar</Text>
+          </Pressable>
+        )}
         <Pressable
-          style={({ pressed }) => [
-            styles.button,
-            styles.primary,
-            pressed && { backgroundColor: colors.accentPressed },
-          ]}
+          style={[styles.button, styles.outline]}
+          onPress={cobaLagi}
         >
-          <Text style={styles.primaryText}>Simulasikan Gerakan Benar</Text>
-        </Pressable>
-        <Pressable style={[styles.button, styles.outline]}>
           <Text style={styles.outlineText}>Coba Lagi</Text>
         </Pressable>
+        {benar && (
+          <Pressable
+            style={[styles.button, styles.primary]}
+            onPress={soalBerikutnya}
+          >
+            <Text style={styles.primaryText}>
+              {indeks === soal.length - 1
+                ? "Selesaikan Sesi"
+                : "Soal Berikutnya →"}
+            </Text>
+          </Pressable>
+        )}
       </View>
+
+      <Modal
+        visible={contohTerbuka}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setContohTerbuka(false)}
+      >
+        <View style={styles.backdrop}>
+          <View style={styles.modalCard}>
+            <View>
+              <Text style={styles.label}>Contoh Gerakan</Text>
+              <Text style={styles.word}>Huruf {target}</Text>
+            </View>
+            {contoh && (
+              <Image
+                source={contoh}
+                style={styles.modalImage}
+                resizeMode="contain"
+              />
+            )}
+            <Pressable
+              style={[styles.wideButton, styles.primary]}
+              onPress={() => setContohTerbuka(false)}
+            >
+              <Text style={styles.primaryText}>Mengerti, Kembali Latihan</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
@@ -185,6 +363,37 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  wideButton: {
+    borderRadius: radius.md,
+    padding: spacing.md,
+    alignItems: "center",
+  },
+  feedback: {
+    ...card,
+    padding: 14,
+    backgroundColor: colors.successBg,
+    borderColor: colors.successBorder,
+  },
+  feedbackTitle: {
+    ...typography.body,
+    fontFamily: fonts.bold,
+    color: colors.successText,
+  },
+  feedbackText: { ...typography.caption, color: colors.successText },
+  resetText: { ...typography.caption, textAlign: "center" },
+  backdrop: {
+    flex: 1,
+    justifyContent: "center",
+    padding: spacing.xl,
+    backgroundColor: "rgba(15, 23, 42, 0.45)",
+  },
+  modalCard: {
+    ...card,
+    borderRadius: radius.xl,
+    padding: spacing.xl,
+    gap: spacing.lg,
+  },
+  modalImage: { width: "100%", height: 208 },
   primary: { backgroundColor: colors.accent },
   primaryText: { ...typography.button, textAlign: "center" },
   outline: {

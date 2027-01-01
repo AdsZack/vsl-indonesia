@@ -9,13 +9,19 @@ import {
   spacing,
   typography,
 } from "@/theme/theme";
-import { daftarHuruf, persenDikuasai, progres } from "@/data/huruf";
+import { daftarHuruf, hurufLatihan } from "@/data/huruf";
+import { useData } from "@/data/penyimpanan";
+import { streakAktif } from "@/data/progresLogika";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Home() {
   const insets = useSafeAreaInsets();
+  const { progres } = useData();
+  const dikuasai = progres.dikuasai.length;
+  const total = hurufLatihan.length;
+  const persen = Math.round((dikuasai / total) * 100);
   return (
     <ScrollView
       contentContainerStyle={[
@@ -34,18 +40,18 @@ export default function Home() {
           <View>
             <Text style={styles.bodyBold}>Progres Alfabet</Text>
             <Text style={typography.caption}>
-              {progres.dikuasai} dari {daftarHuruf.length} huruf dikuasai
+              {dikuasai} dari {total} huruf dikuasai
             </Text>
           </View>
-          <Text style={styles.streak}>{progres.streak} Hari Streak</Text>
+          <Text style={styles.streak}>{streakAktif(progres)} Hari Streak</Text>
         </View>
-        <ProgressBar value={persenDikuasai} />
+        <ProgressBar value={persen} />
         <View style={styles.row}>
           <Text style={typography.caption}>
             Total XP: <Text style={styles.strong}>{progres.xp} XP</Text>
           </Text>
           <Text style={typography.caption}>
-            Selesai: <Text style={styles.target}>{persenDikuasai}%</Text>
+            Selesai: <Text style={styles.target}>{persen}%</Text>
           </Text>
         </View>
       </View>
@@ -56,17 +62,17 @@ export default function Home() {
             <Text style={styles.badge}>Lanjutkan Belajar</Text>
             <Text style={typography.heading}>Alfabet BISINDO</Text>
             <Text style={typography.caption}>
-              Sisa {daftarHuruf.length - progres.dikuasai} huruf lagi untuk
+              Sisa {total - dikuasai} huruf lagi untuk
               menguasai alfabet.
             </Text>
           </View>
           <View style={styles.countBox}>
             <Text style={styles.count}>
-              {progres.dikuasai}/{daftarHuruf.length}
+              {dikuasai}/{total}
             </Text>
           </View>
         </View>
-        <ProgressBar value={persenDikuasai} color={colors.ink} height={6} />
+        <ProgressBar value={persen} color={colors.ink} height={6} />
         <Pressable
           onPress={() => router.push("/latihan")}
           style={({ pressed }) => [

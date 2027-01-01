@@ -15,7 +15,6 @@ export default function Kamus() {
     .toUpperCase()
     .replace(/^HURUF\s*/, "");
   const hasil = daftarHuruf.filter((item) => item.huruf.includes(kata));
-
   return (
     <ScrollView
       contentContainerStyle={[
